@@ -12,7 +12,7 @@ import ReportsView from "./components/ReportsView";
 import SettingsView from "./components/SettingsView";
 import Sidebar from "./components/Sidebar";
 import Header from "./components/Header";
-import { styles } from "./styles/appStyles";
+import { createStyles } from "./styles/appStyles";
 import { useTransactions } from "./hooks/useTransactions";
 import Login from "./components/Login";
 import Register from "./components/Register";
@@ -93,11 +93,23 @@ const [showRegister, setShowRegister] = useState(false);
   catExpenses,
 } = useTransactions();
     const [activeNav, setActiveNav] = useState("Dashboard");
+    const [showSidebar, setShowSidebar] =
+  useState(
+    window.innerWidth > 768
+  );
+    const [timeFilter, setTimeFilter] =
+  useState("This Month");
   const [darkMode, setDarkMode] = useState(true);
+  const toggleTheme = () => {
+  setDarkMode((prev) => !prev);
+};
 
-  const currentUser = JSON.parse(
-  localStorage.getItem("currentUser")
-);
+  const [currentUser, setCurrentUser] =
+  useState(
+    JSON.parse(
+      localStorage.getItem("currentUser")
+    )
+  );
 
 const budgets =
   currentUser?.budgets || {
@@ -124,13 +136,41 @@ const budgets =
   const catData = catExpenses.slice(0, 6);
   const othersTotal = catExpenses.slice(6).reduce((s, c) => s + c.value, 0);
 
-  const bg = "#0f0f1a", surface = "#1a1a2e", card = "#1e1e35", border = "#2a2a45";
-  const text = "#f0f0f0", muted = "#9090b0", accent = "#6c63ff";
+  const bg = darkMode
+  ? "#0f0f1a"
+  : "#f4f4f7";
+
+const surface = darkMode
+  ? "#1a1a2e"
+  : "#ffffff";
+
+const card = darkMode
+  ? "#1e1e35"
+  : "#ffffff";
+
+const border = darkMode
+  ? "#2a2a45"
+  : "#d1d5db";
+
+const text = darkMode
+  ? "#f0f0f0"
+  : "#111827";
+
+const muted = darkMode
+  ? "#9090b0"
+  : "#6b7280";
+
+const accent = "#6c63ff";
+const styles = createStyles(
+  darkMode
+);
 
   
 
   const views = { Dashboard: () => (
   <DashboardView
+  timeFilter={timeFilter}
+setTimeFilter={setTimeFilter}
     transactions={transactions}
     filteredTx={filteredTx}
     newTx={newTx}
@@ -198,6 +238,7 @@ const budgets =
   />
 ), Reports: () => (
   <ReportsView
+  transactions={transactions}
     totalIncome={totalIncome}
     totalExpense={totalExpense}
     savings={savings}
@@ -208,6 +249,8 @@ const budgets =
   />
 ), Settings: () => (
   <SettingsView
+  currentUser={currentUser}
+setCurrentUser={setCurrentUser}
     styles={styles}
     muted={muted}
     border={border}
@@ -268,6 +311,8 @@ if (!isLoggedIn && !showSetupModal) {
   return (
     <div style={styles.app}>
       <Sidebar
+      setShowSidebar={setShowSidebar}
+      showSidebar={showSidebar}
   activeNav={activeNav}
   setActiveNav={setActiveNav}
   styles={styles}
@@ -280,9 +325,13 @@ if (!isLoggedIn && !showSetupModal) {
       <div style={styles.main}>
         {/* Header */}
         <Header
+        currentUser={currentUser}
   styles={styles}
   muted={muted}
   handleLogout={handleLogout}
+  setActiveNav={setActiveNav}
+  darkMode={darkMode}
+  toggleTheme={toggleTheme}
 />
         <div style={styles.content}>
           {views[activeNav]?.()}

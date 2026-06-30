@@ -1,14 +1,15 @@
 import { useState } from "react";
 
 function Header({
+  setShowSidebar,
+  currentUser,
   styles,
   muted,
   handleLogout,
-}) {
-
-  const currentUser = JSON.parse(
-    localStorage.getItem("currentUser")
-  );
+  setActiveNav,
+  darkMode,
+  toggleTheme,
+}){
 
   const [budgets, setBudgets] = useState(
   currentUser?.budgets || {
@@ -22,15 +23,27 @@ function Header({
 
   return (
     <div style={styles.header}>
-      <div>
+      <div>{window.innerWidth < 768 && (
+  <div
+    onClick={() =>
+      setShowSidebar(true)
+    }
+    style={{
+      fontSize: 24,
+      cursor: "pointer",
+      marginRight: 12,
+    }}
+  >
+    ☰
+  </div>
+)}
         <div
           style={{
             fontWeight: 700,
             fontSize: 16,
           }}
         >
-          Welcome back,{" "}
-          {currentUser?.name || "User"}! 👋
+          Welcome back, {currentUser?.name}! 👋
         </div>
 
         <div
@@ -47,30 +60,23 @@ function Header({
         style={{
           display: "flex",
           alignItems: "center",
-          gap: 14,
+          gap:
+  window.innerWidth < 768
+    ? 8
+    : 14,
         }}
       >
         <button
-          style={{
-            background: "none",
-            border: "none",
-            cursor: "pointer",
-            fontSize: 18,
-          }}
-        >
-          🌙
-        </button>
-
-        <button
-          style={{
-            background: "none",
-            border: "none",
-            cursor: "pointer",
-            fontSize: 18,
-          }}
-        >
-          🔔
-        </button>
+  onClick={toggleTheme}
+  style={{
+    background: "none",
+    border: "none",
+    cursor: "pointer",
+    fontSize: 18,
+  }}
+>
+  {darkMode ? "🌙" : "☀️"}
+</button>
 
         <button
           onClick={handleLogout}
@@ -88,20 +94,23 @@ function Header({
         </button>
 
         <div
-          style={{
-            width: 36,
-            height: 36,
-            borderRadius: "50%",
-            background: "#3a2a5a",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            fontSize: 18,
-            cursor: "pointer",
-          }}
-        >
-          👩
-        </div>
+  onClick={() =>
+    setActiveNav("Settings")
+  }
+  style={{
+    width: 36,
+    height: 36,
+    borderRadius: "50%",
+    background: "#3a2a5a",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    fontSize: 18,
+    cursor: "pointer",
+  }}
+>
+  👩
+</div>
       </div>
     </div>
   );

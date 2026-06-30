@@ -6,6 +6,8 @@ import { CATEGORIES } from "../data/constants";
 import BudgetBar from "./BudgetBar";
 
 function DashboardView({
+  timeFilter,
+setTimeFilter,
   transactions,
   filteredTx,
   newTx,
@@ -28,12 +30,45 @@ function DashboardView({
 }) {
   const card = "#1e1e35";
   return (    <div>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 24 }}>
-        <h2 style={{ margin: 0, fontSize: 22, fontWeight: 600 }}>Overview</h2>
-        <div style={{ background: card, border: `1px solid ${border}`, borderRadius: 8, padding: "8px 16px", fontSize: 13, color: muted, display: "flex", alignItems: "center", gap: 6 }}>
-          📅 This Month ▾
-        </div>
-      </div>
+      <div
+  style={{
+    display: "flex",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 24,
+  }}
+>
+  <h2
+    style={{
+      margin: 0,
+      fontSize: 22,
+      fontWeight: 600,
+    }}
+  >
+    Overview
+  </h2>
+
+  <select
+    value={timeFilter}
+    onChange={(e) =>
+      setTimeFilter(e.target.value)
+    }
+    style={{
+      background: card,
+      border: `1px solid ${border}`,
+      borderRadius: 8,
+      padding: "8px 16px",
+      fontSize: 13,
+      color: muted,
+      outline: "none",
+      cursor: "pointer",
+    }}
+  >
+    <option>This Week</option>
+    <option>This Month</option>
+    <option>This Year</option>
+  </select>
+</div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 16, marginBottom: 24 }}>
         {[
           { label: "Total Balance", value: fmt(balance), change: "+12.5%", icon: "💳", bg: "#1a2a4a", pos: true },
@@ -53,11 +88,13 @@ function DashboardView({
           </div>
         ))}
       </div>
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 320px", gap: 20, marginBottom: 20 }}>
+      <div style={{ display: "grid",gridTemplateColumns:
+  window.innerWidth < 1200
+    ? "1fr"
+    : "1.2fr 1.8fr 1fr", gap: 20, marginBottom: 20 }}>
         <div style={styles.card}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
             <span style={{ fontWeight: 600 }}>Income vs Expenses</span>
-            <div style={{ background: "#12122a", border: `1px solid ${border}`, borderRadius: 6, padding: "5px 12px", fontSize: 12, color: muted }}>This Month ▾</div>
           </div>
           <div style={{ display: "flex", gap: 16, marginBottom: 12 }}>
             <span style={{ fontSize: 12, color: muted, display: "flex", alignItems: "center", gap: 6 }}><span style={{ width: 10, height: 10, borderRadius: "50%", background: "#1D9E75", display: "inline-block" }}></span>Income</span>
@@ -97,9 +134,15 @@ function DashboardView({
           </select>
           <input type="date" style={{ ...styles.input, marginBottom: 14 }} value={newTx.date} onChange={e => setNewTx(p => ({ ...p, date: e.target.value }))} />
           <button style={{ ...styles.btn, width: "100%" }} onClick={handleAdd}>+ Add Transaction</button>
-          <div style={{ marginTop: 20, fontWeight: 600, marginBottom: 12 }}>Top Categories</div>
           {catExpenses.slice(0, 5).map((c, i) => (
-            <div key={i} style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10 }}>
+            <div key={i} style={{ display: "grid",
+
+gridTemplateColumns:
+  window.innerWidth < 768
+    ? "1fr"
+    : "1fr 110px",
+
+gap: 10, alignItems: "center", gap: 10, marginBottom: 10 }}>
               <span style={{ fontSize: 16 }}>{CATEGORIES.find(x => x.name === c.name)?.icon || "📦"}</span>
               <div style={{ flex: 1 }}>
                 <div style={{ display: "flex", justifyContent: "space-between" }}>

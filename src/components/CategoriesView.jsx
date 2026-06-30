@@ -10,7 +10,10 @@ function CategoriesView({
 }) {
   return (    <div>
       <h2 style={{ margin: "0 0 20px", fontSize: 22, fontWeight: 600 }}>Categories</h2>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 16 }}>
+      <div style={{ display: "grid",gridTemplateColumns:
+  window.innerWidth < 768
+    ? "1fr"
+    : "1fr 1fr", gap: 16 }}>
         {CATEGORIES.map((c, i) => {
           const spent = catExpenses.find(x => x.name === c.name)?.value || 0;
           const txCount = transactions.filter(t => t.category === c.name).length;

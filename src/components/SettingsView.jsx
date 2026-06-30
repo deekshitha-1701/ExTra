@@ -1,14 +1,20 @@
 import { useState } from "react";
 function SettingsView({
+  currentUser,
+setCurrentUser,
   styles,
   muted,
   border,
   accent,
 }) {
 
-  const currentUser = JSON.parse(
-    localStorage.getItem("currentUser")
-  );
+  const [name, setName] = useState(
+  currentUser?.name || ""
+);
+
+const [email, setEmail] = useState(
+  currentUser?.email || ""
+);
 
   const text = "#f0f0f0";
   const [budgets, setBudgets] = useState(
@@ -48,8 +54,187 @@ function SettingsView({
     "currentUser",
     JSON.stringify(updatedUser)
   );
+  setCurrentUser(updatedUser);
 
   alert("Budgets saved successfully!");
+};
+
+const handleSaveProfile = () => {
+
+  const updatedUser = {
+    ...currentUser,
+    name,
+    email,
+  };
+
+  const users =
+    JSON.parse(
+      localStorage.getItem("users")
+    ) || [];
+
+  const updatedUsers = users.map((u) =>
+    u.email === currentUser.email
+      ? updatedUser
+      : u
+  );
+
+  localStorage.setItem(
+    "users",
+    JSON.stringify(updatedUsers)
+  );
+
+  localStorage.setItem(
+    "currentUser",
+    JSON.stringify(updatedUser)
+  );
+
+  alert("Profile updated!");
+};
+const handleExportCSV = () => {
+
+  const currentUser = JSON.parse(
+    localStorage.getItem("currentUser")
+  );
+
+  const transactions =
+    JSON.parse(
+      localStorage.getItem(
+        `transactions_${currentUser.email}`
+      )
+    ) || [];
+
+  if (transactions.length === 0) {
+    alert("No transactions to export!");
+    return;
+  }
+
+  const headers = [
+    "Title",
+    "Category",
+    "Amount",
+    "Type",
+    "Date",
+  ];
+
+  const rows = transactions.map((t) => [
+    t.title,
+    t.category,
+    t.amount,
+    t.type,
+    t.date,
+  ]);
+
+  const csvContent = [
+    headers.join(","),
+    ...rows.map((r) => r.join(",")),
+  ].join("\n");
+
+  const blob = new Blob(
+    [csvContent],
+    { type: "text/csv" }
+  );
+
+  const url =
+    window.URL.createObjectURL(blob);
+
+  const a =
+    document.createElement("a");
+
+  a.href = url;
+
+  a.download = "transactions.csv";
+
+  a.click();
+
+  window.URL.revokeObjectURL(url);
+};
+
+const handleImportCSV = (
+  event
+) => {
+
+  const file =
+    event.target.files[0];
+
+  if (!file) return;
+
+  const reader =
+    new FileReader();
+
+  reader.onload = (e) => {
+
+    const text = e.target.result;
+
+    const rows =
+      text.split("\n");
+
+    const transactions =
+      rows
+        .slice(1)
+        .filter((row) => row.trim())
+        .map((row) => {
+
+          const [
+            title,
+            category,
+            amount,
+            type,
+            date,
+          ] = row.split(",");
+
+          return {
+            title,
+            category,
+            amount:
+              Number(amount),
+            type,
+            date,
+          };
+        });
+
+    const currentUser =
+      JSON.parse(
+        localStorage.getItem(
+          "currentUser"
+        )
+      );
+
+    localStorage.setItem(
+      `transactions_${currentUser.email}`,
+      JSON.stringify(transactions)
+    );
+
+    alert(
+      "Transactions imported successfully!"
+    );
+
+    window.location.reload();
+  };
+
+  reader.readAsText(file);
+};
+
+const handleClearData = () => {
+
+  const confirmed = window.confirm(
+    "Are you sure you want to delete all transactions?"
+  );
+
+  if (!confirmed) return;
+
+  const currentUser = JSON.parse(
+    localStorage.getItem("currentUser")
+  );
+
+  localStorage.removeItem(
+    `transactions_${currentUser.email}`
+  );
+
+  alert(
+    "All transactions deleted successfully!"
+  );
+
+  window.location.reload();
 };
 
   return (
@@ -67,7 +252,10 @@ function SettingsView({
       <div
         style={{
           display: "grid",
-          gridTemplateColumns: "1fr 1fr",
+          gridTemplateColumns:
+  window.innerWidth < 768
+    ? "1fr"
+    : "1fr 1fr",
           gap: 20,
         }}
         
@@ -138,9 +326,10 @@ function SettingsView({
                 ...styles.input,
                 marginTop: 4,
               }}
-              defaultValue={
-                currentUser?.name || ""
-              }
+              value={name}
+onChange={(e) =>
+  setName(e.target.value)
+}
             />
           </div>
 
@@ -163,8 +352,18 @@ function SettingsView({
                 currentUser?.email || ""
               }
             />
+            <button
+  onClick={handleSaveProfile}
+  style={{
+    ...styles.btn,
+    marginTop: 16,
+  }}
+>
+  Save Profile
+</button>
           </div>
         </div>
+        
 
         {/* Preferences */}
         <div style={styles.card}>
@@ -218,77 +417,6 @@ function SettingsView({
               >
                 {p.value}
               </span>
-            </div>
-          ))}
-        </div>
-
-        {/* Notifications */}
-        <div style={styles.card}>
-          <div
-            style={{
-              fontWeight: 600,
-              marginBottom: 16,
-            }}
-          >
-            Notifications
-          </div>
-
-          {[
-            "Budget alerts",
-            "Transaction reminders",
-            "Monthly report",
-            "Security alerts",
-          ].map((n, i) => (
-            <div
-              key={i}
-              style={{
-                display: "flex",
-                justifyContent:
-                  "space-between",
-                alignItems: "center",
-                padding: "10px 0",
-                borderBottom:
-                  i < 3
-                    ? `1px solid ${border}`
-                    : "none",
-              }}
-            >
-              <span
-                style={{
-                  fontSize: 13,
-                }}
-              >
-                {n}
-              </span>
-
-              <div
-                style={{
-                  width: 40,
-                  height: 22,
-                  borderRadius: 11,
-                  background:
-                    i % 2 === 0
-                      ? accent
-                      : "#333",
-                  cursor: "pointer",
-                  position: "relative",
-                }}
-              >
-                <div
-                  style={{
-                    width: 18,
-                    height: 18,
-                    borderRadius: "50%",
-                    background: "#fff",
-                    position: "absolute",
-                    top: 2,
-                    left:
-                      i % 2 === 0
-                        ? 20
-                        : 2,
-                  }}
-                />
-              </div>
             </div>
           ))}
         </div>
@@ -362,27 +490,32 @@ function SettingsView({
 
           {[
             {
-              label:
-                "Export Data (CSV)",
-              icon: "📤",
-            },
+  label: "Export Data (CSV)",
+  icon: "📤",
+  action: handleExportCSV,
+},
             {
-              label: "Import Data",
-              icon: "📥",
-            },
+  label: "Import Data",
+  icon: "📥",
+  action: () =>
+    document
+      .getElementById("csvImport")
+      .click(),
+},
             {
               label: "Backup Data",
               icon: "💾",
             },
             {
-              label:
-                "Clear All Data",
-              icon: "🗑️",
-              danger: true,
-            },
+  label: "Clear All Data",
+  icon: "🗑️",
+  danger: true,
+  action: handleClearData,
+},
           ].map((a, i) => (
             <button
               key={i}
+              onClick={a.action}
               style={{
                 display: "flex",
                 alignItems: "center",
@@ -408,6 +541,13 @@ function SettingsView({
             </button>
           ))}
         </div>
+        <input
+  id="csvImport"
+  type="file"
+  accept=".csv"
+  onChange={handleImportCSV}
+  style={{ display: "none" }}
+/>
       </div>
     </div>
   );
